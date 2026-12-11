@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+option csharp_namespace = "Products.Grpc";
+
+package products;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+service ProductService {
+  rpc Create (CreateProductRpcRequest) returns (CreateProductReply) {
+    option (google.api.http) = {
+      post: "/api/grpc/products"
+      body: "*"
+    };
+  }
+  rpc List (ListProductsRpcRequest) returns (ListProductsReply) {
+    option (google.api.http) = {
+      get: "/api/grpc/products"
+    };
+  }
+  rpc Get (GetProductRpcRequest) returns (ProductMessage) {
+    option (google.api.http) = {
+      get: "/api/grpc/products/{id}"
+    };
+  }
+}
+
+enum ProductKind {
+  PRODUCT_KIND_UNSPECIFIED = 0;
+  PRODUCT_KIND_GENERAL = 1;
+  PRODUCT_KIND_HOUSEHOLD_CHEMICALS = 2;
+  PRODUCT_KIND_ELECTRONICS = 3;
+  PRODUCT_KIND_FOOD = 4;
+}
+
+message CreateProductRpcRequest {
+  string name = 1;
+  string price = 2;
+  double weight = 3;
+  ProductKind type = 4;
+  int32 warehouse_number = 5;
+}
+
+message CreateProductReply {
+  int32 id = 1;
+}
+
+message ListProductsRpcRequest {
+  optional string created_on = 1;
+  optional ProductKind type = 2;
+  optional int32 warehouse_number = 3;
+  optional int32 page = 4;
+  optional int32 page_size = 5;
+}
+
+message GetProductRpcRequest {
+  int32 id = 1;
+}
+
+message ProductMessage {
+  int32 id = 1;
+  string name = 2;
+  string price = 3;
+  double weight = 4;
+  ProductKind type = 5;
+  google.protobuf.Timestamp created_at = 6;
+  int32 warehouse_number = 7;
+}
+
+message ListProductsReply {
+  repeated ProductMessage items = 1;
+  int32 page = 2;
+  int32 page_size = 3;
+  int32 total_count = 4;
+}
